@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite Stopwatch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#0f172a,#1e293b,#2563eb,#06b6d4);
+    background-size:400% 400%;
+    animation:gradient 12s ease infinite;
+    overflow:hidden;
+}
+
+@keyframes gradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.bg-blur{
+    position:absolute;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    filter:blur(100px);
+}
+
+.bg-blur:nth-child(1){
+    top:-150px;
+    left:-100px;
+}
+
+.bg-blur:nth-child(2){
+    bottom:-150px;
+    right:-100px;
+}
+
+.container{
+    position:relative;
+    width:460px;
+    padding:35px;
+    border-radius:25px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    text-align:center;
+    color:white;
+}
+
+.logo{
+    font-size:1rem;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:#cbd5e1;
+}
+
+h1{
+    margin-top:10px;
+    font-size:2rem;
+}
+
+.timer{
+    margin:30px 0;
+    font-size:3.5rem;
+    font-weight:700;
+    letter-spacing:3px;
+    text-shadow:0 0 20px rgba(255,255,255,.5);
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    padding:12px 22px;
+    border-radius:12px;
+    color:white;
+    font-size:15px;
+    font-weight:600;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-4px);
+}
+
+.start{
+    background:#22c55e;
+}
+
+.pause{
+    background:#f59e0b;
+}
+
+.reset{
+    background:#ef4444;
+}
+
+.lap{
+    background:#3b82f6;
+}
+
+.laps{
+    margin-top:25px;
+    max-height:220px;
+    overflow-y:auto;
+}
+
+.laps::-webkit-scrollbar{
+    width:5px;
+}
+
+.laps::-webkit-scrollbar-thumb{
+    background:white;
+    border-radius:10px;
+}
+
+.lap-item{
+    display:flex;
+    justify-content:space-between;
+    margin:10px 0;
+    padding:12px;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+}
+
+.footer{
+    margin-top:20px;
+    font-size:13px;
+    color:#cbd5e1;
+}
+
+@media(max-width:500px){
+
+.container{
+    width:92%;
+    padding:25px;
+}
+
+.timer{
+    font-size:2.5rem;
+}
+
+button{
+    width:45%;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-blur"></div>
+<div class="bg-blur"></div>
+
+<div class="container">
+
+<div class="logo">SkillCraft Technology</div>
+
+<h1>⏱ Elite Stopwatch</h1>
+
+<div class="timer" id="display">
+00:00:00:000
+</div>
+
+<div class="buttons">
+<button class="start" id="startBtn">Start</button>
+<button class="pause" id="pauseBtn">Pause</button>
+<button class="lap" id="lapBtn">Lap</button>
+<button class="reset" id="resetBtn">Reset</button>
+</div>
+
+<div class="laps" id="laps"></div>
+
+<div class="footer">
+Built with HTML • CSS • JavaScript
+</div>
+
+</div>
+
+<script>
+
+let startTime;
+let elapsedTime = 0;
+let timerInterval;
+let running = false;
+let lapCount = 0;
+
+const display = document.getElementById("display");
+const laps = document.getElementById("laps");
+
+function formatTime(ms){
+
+let milliseconds = ms % 1000;
+let seconds = Math.floor(ms / 1000) % 60;
+let minutes = Math.floor(ms / (1000 * 60)) % 60;
+let hours = Math.floor(ms / (1000 * 60 * 60));
+
+return (
+String(hours).padStart(2,'0') + ":" +
+String(minutes).padStart(2,'0') + ":" +
+String(seconds).padStart(2,'0') + ":" +
+String(milliseconds).padStart(3,'0')
+);
+
+}
+
+function updateDisplay(){
+
+const currentTime = Date.now() - startTime + elapsedTime;
+display.textContent = formatTime(currentTime);
+
+}
+
+document.getElementById("startBtn").addEventListener("click",()=>{
+
+if(running) return;
+
+running = true;
+startTime = Date.now();
+
+timerInterval = setInterval(updateDisplay,10);
+
+});
+
+document.getElementById("pauseBtn").addEventListener("click",()=>{
+
+if(!running) return;
+
+running = false;
+clearInterval(timerInterval);
+
+elapsedTime += Date.now() - startTime;
+
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+
+running = false;
+clearInterval(timerInterval);
+
+elapsedTime = 0;
+lapCount = 0;
+
+display.textContent = "00:00:00:000";
+laps.innerHTML = "";
+
+});
+
+document.getElementById("lapBtn").addEventListener("click",()=>{
+
+if(!running) return;
+
+lapCount++;
+
+const lapTime = display.textContent;
+
+const lap = document.createElement("div");
+lap.classList.add("lap-item");
+
+lap.innerHTML = `
+<span>Lap ${lapCount}</span>
+<span>${lapTime}</span>
+`;
+
+laps.prepend(lap);
+
+});
+
+</script>
+
+</body>
+</html>
